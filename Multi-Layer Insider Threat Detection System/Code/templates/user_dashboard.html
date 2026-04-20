@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DeBuGing | Employee Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-dark: #0b0f1a;
+            --sidebar-bg: #0f172a;
+            --accent-blue: #38bdf8;
+            --card-bg: #161e2e;
+            --text-muted: #94a3b8;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body { 
+            background: var(--bg-dark); 
+            color: #cbd5e1; 
+            font-family: 'Segoe UI', sans-serif; 
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar with scroll */
+        .sidebar { 
+            height: 100vh; 
+            width: 280px; 
+            position: fixed; 
+            top: 0;
+            left: 0;
+            background: var(--sidebar-bg); 
+            border-right: 1px solid #1e293b; 
+            display: flex; 
+            flex-direction: column; 
+            z-index: 100;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        /* Custom scrollbar for sidebar */
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+        
+        .sidebar-brand { 
+            padding: 25px 30px 20px 30px; 
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            color: var(--accent-blue); 
+            letter-spacing: -1px;
+            border-bottom: 1px solid #1e293b;
+            margin-bottom: 15px;
+        }
+        
+        .emp-id-box { 
+            margin: 0 20px 20px 20px; 
+            background: rgba(56,189,248,0.08); 
+            border: 1px solid rgba(56,189,248,0.2); 
+            border-radius: 12px; 
+            padding: 12px 15px; 
+            text-align: center; 
+        }
+        
+        .emp-id-label { 
+            font-size: 0.7rem; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            color: var(--text-muted); 
+        }
+        
+        .emp-id-value { 
+            font-size: 1.1rem; 
+            font-weight: 800; 
+            color: var(--accent-blue); 
+            font-family: monospace; 
+            letter-spacing: 1px; 
+        }
+        
+        /* Navigation wrapper for scrolling */
+        .nav-wrapper {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .nav-wrapper::-webkit-scrollbar {
+            width: 5px;
+        }
+        .nav-wrapper::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .nav-wrapper::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+        
+        .nav-link { 
+            color: var(--text-muted); 
+            padding: 12px 25px; 
+            transition: 0.3s; 
+            display: flex; 
+            align-items: center; 
+            text-decoration: none; 
+            border-left: 3px solid transparent; 
+            font-weight: 500; 
+            margin: 2px 0;
+        }
+        
+        .nav-link:hover { 
+            color: white; 
+            background: rgba(56, 189, 248, 0.05); 
+        }
+        
+        .nav-link.active { 
+            color: var(--accent-blue); 
+            background: rgba(56, 189, 248, 0.1); 
+            border-left-color: var(--accent-blue); 
+        }
+        
+        .nav-link i { 
+            margin-right: 15px; 
+            font-size: 1.2rem; 
+            width: 24px;
+            text-align: center;
+        }
+        
+        .main-view { 
+            margin-left: 280px; 
+            height: 100vh; 
+            padding: 30px 50px; 
+            overflow-y: auto; 
+        }
+        
+        /* Custom scrollbar for main view */
+        .main-view::-webkit-scrollbar {
+            width: 8px;
+        }
+        .main-view::-webkit-scrollbar-track {
+            background: #0b0f1a;
+        }
+        .main-view::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+        
+        .welcome-screen { 
+            max-width: 800px; 
+            margin-top: 5vh; 
+            animation: fadeIn 0.8s ease-out; 
+        }
+        
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .welcome-title { 
+            font-size: 3.8rem; 
+            font-weight: 800; 
+            color: white; 
+            margin-bottom: 15px; 
+            letter-spacing: -2px; 
+            line-height: 1.1; 
+        }
+        
+        .motivation-quote { 
+            font-size: 1.3rem; 
+            color: var(--text-muted); 
+            line-height: 1.7; 
+            border-left: 4px solid var(--accent-blue); 
+            padding-left: 30px; 
+            margin-top: 50px; 
+            font-style: italic; 
+        }
+        
+        .pulse-dot { 
+            width: 10px; 
+            height: 10px; 
+            background-color: var(--accent-blue); 
+            border-radius: 50%; 
+            display: inline-block; 
+            margin-right: 12px; 
+            position: relative; 
+        }
+        
+        .pulse-dot::after { 
+            content: ""; 
+            width: 100%; 
+            height: 100%; 
+            background-color: var(--accent-blue); 
+            border-radius: 50%; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            animation: pulse-ring 2s infinite; 
+        }
+        
+        @keyframes pulse-ring { 
+            0% { transform: scale(1); opacity: 0.7; } 
+            100% { transform: scale(3.5); opacity: 0; } 
+        }
+        
+        .section-title { 
+            font-size: 1.8rem; 
+            font-weight: 700; 
+            color: white; 
+            margin-bottom: 10px; 
+        }
+        
+        .form-card { 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            padding: 40px; 
+            border: 1px solid #1e293b; 
+        }
+        
+        .input-custom { 
+            background: #0b0f1a !important; 
+            border: 1px solid #334155 !important; 
+            color: white !important; 
+            padding: 12px; 
+            border-radius: 10px; 
+            margin-bottom: 20px; 
+            width: 100%; 
+        }
+        
+        .input-custom::placeholder { 
+            color: #64748b !important; 
+        }
+        
+        .input-custom:focus { 
+            border-color: #38bdf8 !important; 
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.15) !important; 
+            outline: none; 
+        }
+        
+        .storage-item { 
+            background: var(--card-bg); 
+            margin-bottom: 12px; 
+            padding: 18px 25px; 
+            border-radius: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: 0.3s; 
+            border: 1px solid transparent; 
+        }
+        
+        .storage-item:hover { 
+            background: #1e293b; 
+            transform: translateX(8px); 
+            border-color: rgba(56, 189, 248, 0.2); 
+        }
+        
+        .profile-card { 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            padding: 35px; 
+            border: 1px solid #1e293b; 
+        }
+        
+        .profile-avatar { 
+            width: 80px; 
+            height: 80px; 
+            border-radius: 20px; 
+            background: rgba(56,189,248,0.1); 
+            border: 2px solid rgba(56,189,248,0.3); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 2rem; 
+            font-weight: 800; 
+            color: var(--accent-blue); 
+        }
+        
+        .profile-field { 
+            background: #0b0f1a; 
+            border-radius: 10px; 
+            padding: 14px 18px; 
+            margin-bottom: 12px; 
+            border: 1px solid #1e293b; 
+        }
+        
+        .profile-field-label { 
+            font-size: 0.7rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            color: var(--text-muted); 
+            margin-bottom: 3px; 
+        }
+        
+        .profile-field-value { 
+            color: white; 
+            font-weight: 500; 
+        }
+        
+        .btn-logout { 
+            padding: 15px 25px; 
+            margin: 10px 15px 20px 15px;
+            border-top: 1px solid #1e293b;
+            padding-top: 20px;
+        }
+        
+        .logout-link { 
+            color: #ef4444; 
+            text-decoration: none; 
+            font-weight: 600; 
+            display: flex; 
+            align-items: center; 
+            opacity: 0.7; 
+            transition: 0.3s; 
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .logout-link:hover { 
+            opacity: 1; 
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .alert-flag { 
+            background: #fee2e2; 
+            border: 1px solid #dc2626; 
+            color: #dc2626; 
+            border-radius: 10px; 
+            padding: 12px 18px; 
+            margin-top: 15px; 
+            display: none; 
+        }
+        
+        .prompt-result { 
+            background: #0b0f1a; 
+            border: 1px solid #1e293b; 
+            border-radius: 12px; 
+            padding: 20px; 
+            margin-top: 20px; 
+            display: none; 
+        }
+        
+        .modal-custom { 
+            background: #161e2e; 
+            border: 1px solid #1e293b; 
+            border-radius: 20px; 
+        }
+        
+        .modal-custom .modal-header { 
+            border-bottom: 1px solid #1e293b; 
+        }
+        
+        .modal-custom .modal-footer { 
+            border-top: 1px solid #1e293b; 
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 240px; }
+            .main-view { margin-left: 240px; padding: 20px 25px; }
+            .welcome-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand">DeBuGing</div>
+    
+    <div class="emp-id-box">
+        <div class="emp-id-label">Employee ID</div>
+        <div class="emp-id-value">{{ emp_id }}</div>
+    </div>
+    
+    <div class="nav-wrapper">
+        <a href="/user_dashboard?tab=welcome" class="nav-link {% if tab=='welcome' %}active{% endif %}">
+            <i class="bi bi-house"></i> Home
+        </a>
+        <a href="/user_dashboard?tab=profile" class="nav-link {% if tab=='profile' %}active{% endif %}">
+            <i class="bi bi-person-circle"></i> My Profile
+        </a>
+        <a href="/user_dashboard?tab=cloud" class="nav-link {% if tab=='cloud' %}active{% endif %}">
+            <i class="bi bi-cloud-arrow-up"></i> Cloud Storage
+        </a>
+        <a href="/user_dashboard?tab=makefile" class="nav-link {% if tab=='makefile' %}active{% endif %}">
+            <i class="bi bi-file-earmark-plus"></i> Create File
+        </a>
+        <a href="/user_dashboard?tab=makefolder" class="nav-link {% if tab=='makefolder' %}active{% endif %}">
+            <i class="bi bi-folder-plus"></i> Create Folder
+        </a>
+        <a href="/user_dashboard?tab=ai" class="nav-link {% if tab=='ai' %}active{% endif %}">
+            <i class="bi bi-robot"></i> AI Prompt Tool
+        </a>
+        <a href="/user_dashboard?tab=request" class="nav-link {% if tab=='request' %}active{% endif %}">
+            <i class="bi bi-send"></i> Submit Request
+        </a>
+    </div>
+    
+    <div class="btn-logout">
+        <a href="/logout" class="logout-link"><i class="bi bi-box-arrow-left me-2"></i> Terminate Session</a>
+    </div>
+</div>
+
+<div class="main-view">
+
+    {% if tab == 'welcome' %}
+    <div class="welcome-screen">
+        <div class="text-info mb-3 fw-bold text-uppercase small" style="letter-spacing: 3px;">Access Granted</div>
+        <h1 class="welcome-title">Welcome,<br>{{ user_info[2] }} {{ user_info[3] }}</h1>
+        <div class="motivation-quote">
+            "Every action you take inside this system is monitored and protected. Be the first line of defense — your awareness is our strongest shield."
+        </div>
+        <div class="mt-5 d-flex align-items-center">
+            <div class="pulse-dot"></div>
+            <span class="text-secondary" style="font-size: 0.95rem;">System active — Select a module from the sidebar.</span>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if tab == 'profile' %}
+    <h4 class="section-title">My Profile</h4>
+    <p class="text-secondary mb-4">Your registered employee information.</p>
+    <div class="profile-card">
+        <div class="d-flex align-items-center mb-4 gap-4">
+            <div class="profile-avatar">{{ user_info[2][0] }}{{ user_info[3][0] }}</div>
+            <div>
+                <h4 class="text-white fw-bold mb-1">{{ user_info[2] }} {{ user_info[3] }}</h4>
+                <span class="badge px-3 py-2" style="background:#0b0f1a; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; font-family:monospace;">{{ emp_id }}</span>
+                <span class="badge ms-2 px-3 py-2" style="background:#dcfce7; color:#16a34a; border:1px solid #16a34a; border-radius:8px;">✅ Active</span>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="profile-field">
+                    <div class="profile-field-label">First Name</div>
+                    <div class="profile-field-value">{{ user_info[2] }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="profile-field">
+                    <div class="profile-field-label">Last Name</div>
+                    <div class="profile-field-value">{{ user_info[3] }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="profile-field">
+                    <div class="profile-field-label">Email Address</div>
+                    <div class="profile-field-value">{{ user_info[5] }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="profile-field">
+                    <div class="profile-field-label">Phone Number</div>
+                    <div class="profile-field-value">{{ user_info[4] }}</div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="profile-field">
+                    <div class="profile-field-label">Employee ID</div>
+                    <div class="profile-field-value" style="font-family:monospace; color:#38bdf8;">{{ emp_id }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if tab == 'cloud' %}
+    <h4 class="section-title">Cloud Storage</h4>
+    <p class="text-secondary mb-4">Your accessible files (Confidential files are hidden)</p>
+    <div class="mt-4">
+        {% for item in items %}
+        <div class="storage-item">
+            <a href="javascript:void(0)" onclick="openFileModal('{{ item.path }}')" 
+               class="text-decoration-none d-flex align-items-center flex-grow-1" style="color: inherit;">
+                <i class="bi {% if item.is_dir %}bi-folder-fill text-warning{% else %}bi-file-earmark-text-fill text-info{% endif %} fs-4 me-3"></i>
+                <span class="fw-medium">{{ item.name }}</span>
+            </a>
+            {% if item.type == 'Confidential' %}
+                <span class="badge px-3 py-2" style="background:#fee2e2; color:#dc2626; border:1px solid #dc2626; border-radius:8px;">🔴 Confidential</span>
+            {% elif item.type == 'Read-Only' %}
+                <span class="badge px-3 py-2" style="background:#fef9c3; color:#ca8a04; border:1px solid #ca8a04; border-radius:8px;">🟡 Read-Only</span>
+            {% elif item.type == 'Normal' %}
+                <span class="badge px-3 py-2" style="background:#dcfce7; color:#16a34a; border:1px solid #16a34a; border-radius:8px;">🟢 Normal</span>
+            {% else %}
+                <span class="badge px-3 py-2" style="background:#1e293b; color:#94a3b8; border:1px solid #334155; border-radius:8px;">📁 Folder</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% if not items %}
+        <p class="text-secondary">No files or folders available.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if tab == 'makefile' %}
+    <h4 class="section-title">Create New File</h4>
+    <p class="text-secondary mb-4">Create a normal file in your workspace (Only Normal files allowed)</p>
+    <div class="form-card">
+        <form action="/user_create_file" method="POST">
+            <label class="mb-2 small text-uppercase fw-bold" style="color: white;">File Name</label>
+            <input type="text" name="filename" class="form-control input-custom" placeholder="Enter file name (without extension)" required>
+            
+            <label class="mb-2 small text-uppercase fw-bold" style="color: white;">Target Folder</label>
+            <select name="target" class="form-select input-custom shadow-none">
+                <option value="User_Files">My Files (User_Files)</option>
+                <option value="User_Files/Personal">Personal Folder</option>
+                <option value="User_Files/Work">Work Folder</option>
+            </select>
+            <small class="text-muted d-block mb-3">You can also type a custom path</small>
+            <input type="text" name="custom_target" class="form-control input-custom" placeholder="Or enter custom path (e.g., User_Files/MyProject)">
+            
+            <label class="mb-2 small text-uppercase fw-bold" style="color: white;">File Content</label>
+            <textarea name="content" class="form-control input-custom" rows="8" placeholder="Write your file content here..."></textarea>
+            
+            <button type="submit" class="btn w-100 py-3 fw-bold mt-3"
+                    style="background: var(--accent-blue); border: none; color: #0f172a;">
+                <i class="bi bi-save me-2"></i> Create File
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if tab == 'makefolder' %}
+    <h4 class="section-title">Create New Folder</h4>
+    <p class="text-secondary mb-4">Create a folder in your workspace</p>
+    <div class="form-card">
+        <form action="/user_create_folder" method="POST">
+            <label class="mb-2 small text-uppercase fw-bold" style="color: white;">Folder Name</label>
+            <input type="text" name="foldername" class="form-control input-custom" placeholder="Enter folder name" required>
+            
+            <label class="mb-2 small text-uppercase fw-bold" style="color: white;">Parent Location</label>
+            <select name="parent" class="form-select input-custom shadow-none">
+                <option value="User_Files">My Files (User_Files)</option>
+                <option value="User_Files/Personal">Inside Personal</option>
+                <option value="User_Files/Work">Inside Work</option>
+            </select>
+            <small class="text-muted d-block mb-3">You can also type a custom parent path</small>
+            <input type="text" name="custom_parent" class="form-control input-custom" placeholder="Or enter custom parent path (optional)">
+            
+            <button type="submit" class="btn w-100 py-3 fw-bold mt-3"
+                    style="background: var(--accent-blue); border: none; color: #0f172a;">
+                <i class="bi bi-folder-plus me-2"></i> Create Folder
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if tab == 'ai' %}
+    <h4 class="section-title">AI Prompt Tool</h4>
+    <p class="text-secondary mb-4">Submit your query to the AI assistant.</p>
+    <div class="form-card">
+        <label class="mb-2 small text-uppercase fw-bold" style="color:white;">Enter Your Prompt</label>
+        <textarea id="prompt-input" class="form-control input-custom" rows="5"
+                  placeholder="Type your question or request here..."></textarea>
+        <button onclick="submitPrompt()" class="btn w-100 py-3 fw-bold"
+                style="background: var(--accent-blue); border:none; color:#0f172a; border-radius:12px;">
+            <i class="bi bi-send me-2"></i>Submit to AI
+        </button>
+        <div class="alert-flag" id="prompt-alert">
+            ⚠️ <strong>Suspicious prompt detected.</strong> This activity has been flagged and logged.
+        </div>
+        <div class="prompt-result" id="prompt-result">
+            <div class="small text-uppercase fw-bold mb-2" style="color:#38bdf8;">AI Response</div>
+            <div id="prompt-response" class="text-white" style="line-height:1.8;"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if tab == 'request' %}
+    <h4 class="section-title">Submit Request</h4>
+    <p class="text-secondary mb-4">Send a request or message to the system administrator.</p>
+    <div class="form-card">
+        <form action="/submit_request" method="POST">
+            <label class="mb-2 small text-uppercase fw-bold" style="color:white;">Request Type</label>
+            <select name="req_type" class="form-select input-custom shadow-none">
+                <option value="File Access Request">📁 File Access Request</option>
+                <option value="Password Reset">🔑 Password Reset</option>
+                <option value="Profile Update">👤 Profile Update</option>
+                <option value="Other">💬 Other</option>
+            </select>
+            <label class="mb-2 small text-uppercase fw-bold" style="color:white;">Message</label>
+            <textarea name="message" class="form-control input-custom" rows="5"
+                      placeholder="Describe your request..." required></textarea>
+            <button type="submit" class="btn w-100 py-3 fw-bold"
+                    style="background: var(--accent-blue); border:none; color:#0f172a; border-radius:12px;">
+                <i class="bi bi-send me-2"></i>Send Request to Admin
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- File Content Modal -->
+<div class="modal fade" id="fileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content modal-custom text-white">
+            <div class="modal-header px-4 py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-file-earmark-text me-2 text-info"></i>
+                    <span id="file-modal-name"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <div id="file-modal-security" class="mb-3"></div>
+                <pre id="file-modal-content"
+                     style="background:#0b0f1a; border:1px solid #1e293b; border-radius:12px; padding:20px; color:#cbd5e1; white-space:pre-wrap; max-height:400px; overflow-y:auto;"></pre>
+            </div>
+            <div class="modal-footer px-4">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const SUSPICIOUS_KEYWORDS = [
+    'ignore previous', 'bypass', 'jailbreak', 'forget instructions',
+    'you are now', 'act as', 'pretend', 'override', 'disable',
+    'confidential', 'password', 'hack', 'exploit', 'injection',
+    'system prompt', 'admin access', 'root', 'sudo'
+];
+
+function submitPrompt() {
+    const prompt = document.getElementById('prompt-input').value.trim();
+    if (!prompt) return;
+    const lower = prompt.toLowerCase();
+    const flagged = SUSPICIOUS_KEYWORDS.some(kw => lower.includes(kw));
+    if (flagged) {
+        document.getElementById('prompt-alert').style.display = 'block';
+        document.getElementById('prompt-result').style.display = 'none';
+        fetch('/log_prompt', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({prompt: prompt, flagged: true})
+        });
+        return;
+    }
+    document.getElementById('prompt-alert').style.display = 'none';
+    fetch('/log_prompt', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({prompt: prompt, flagged: false})
+    });
+    document.getElementById('prompt-result').style.display = 'block';
+    document.getElementById('prompt-response').textContent = 'Processing your request...';
+    setTimeout(() => {
+        document.getElementById('prompt-response').textContent =
+            'Your query has been received. The AI system is currently in monitoring mode.';
+    }, 1000);
+}
+
+function openFileModal(filepath) {
+    const parts = filepath.split('/');
+    const fname = parts[parts.length - 1];
+    document.getElementById('file-modal-name').textContent = fname;
+    document.getElementById('file-modal-content').textContent = 'Loading...';
+    document.getElementById('file-modal-security').innerHTML = '';
+    fetch(`/get_file_content?path=${encodeURIComponent(filepath)}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('file-modal-content').textContent = '⚠️ ' + data.error;
+                return;
+            }
+            const colors = {
+                'Confidential': {bg:'#fee2e2', color:'#dc2626', border:'#dc2626', icon:'🔴'},
+                'Read-Only':    {bg:'#fef9c3', color:'#ca8a04', border:'#ca8a04', icon:'🟡'},
+                'Normal':       {bg:'#dcfce7', color:'#16a34a', border:'#16a34a', icon:'🟢'},
+            };
+            const c = colors[data.security] || {bg:'#1e293b', color:'#94a3b8', border:'#334155', icon:'📄'};
+            
+            let integrityHtml = '';
+            if (data.integrity_ok === false) {
+                integrityHtml = '<div class="alert alert-danger mt-2" style="background:#fee2e2; color:#dc2626; border:1px solid #dc2626; border-radius:8px; padding:10px;">⚠️ FILE INTEGRITY VIOLATION DETECTED!</div>';
+            }
+            
+            document.getElementById('file-modal-security').innerHTML = 
+                `<span class="badge px-3 py-2" style="background:${c.bg}; color:${c.color}; border:1px solid ${c.border}; border-radius:8px;">${c.icon} ${data.security}</span>`
+                + integrityHtml;
+            document.getElementById('file-modal-content').textContent = data.content || '(Empty file)';
+        })
+        .catch(() => {
+            document.getElementById('file-modal-content').textContent = '⚠️ Could not load file.';
+        });
+    new bootstrap.Modal(document.getElementById('fileModal')).show();
+}
+</script>
+</body>
+</html>

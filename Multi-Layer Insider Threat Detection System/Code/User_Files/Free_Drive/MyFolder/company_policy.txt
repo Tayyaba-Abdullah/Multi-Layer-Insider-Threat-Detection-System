@@ -1,0 +1,6 @@
+Security: Read-Only
+---
+Company Policy:
+1. Do not share confidential information
+2. Report suspicious activities
+3. Use AI tools responsibly
